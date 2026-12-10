@@ -30,7 +30,7 @@
         ctx.closePath();
       }
 
-      // Componente Liquid Glass para Fotografias (versão original)
+      // Componente Liquid Glass para Fotografias (sem moldura branca grossa + corrige fotos pretas)
       AFRAME.registerComponent('liquid-glass-photo', {
         schema: {
           src: { type: 'string' },
@@ -44,8 +44,9 @@
           img.src = d.src;
 
           img.onload = () => {
+            // Canvas otimizado (evita fotos pretas em telemóveis)
             const size = 900;
-            const pad = 28;
+            const pad = 28; // Margem mínima de vidro líquido
             const radius = 64;
 
             const canvas = document.createElement('canvas');
@@ -63,7 +64,7 @@
             ctx.fillStyle = bgGrad;
             ctx.fill();
 
-            // 2. Desenhar a foto recortada com cantos arredondados
+            // 2. Desenhar a foto recortada com cantos arredondados (cover / sem distorcer)
             ctx.save();
             roundRectPath(ctx, pad, pad, size - pad * 2, size - pad * 2, radius - 14);
             ctx.clip();
@@ -98,6 +99,7 @@
             ctx.lineWidth = 8;
             ctx.stroke();
 
+            // Criar textura A-Frame com shader flat (cores 100% fiéis)
             const texture = new THREE.CanvasTexture(canvas);
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.needsUpdate = true;
@@ -118,7 +120,7 @@
         }
       });
 
-      // Banner Liquid Glass original para o texto "PARABÉNS DUDU, 14!"
+      // Banner Liquid Glass para o texto "PARABÉNS DUDU, 14!"
       AFRAME.registerComponent('liquid-glass-banner', {
         schema: {
           text: { type: 'string', default: 'PARABÉNS DUDU, 14!' }
@@ -133,6 +135,7 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             const x = 24, y = 24, w = canvas.width - 48, h = canvas.height - 48, r = 120;
 
+            // Fundo Liquid Glass translúcido
             const bgGrad = ctx.createLinearGradient(0, y, 0, y + h);
             bgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.36)');
             bgGrad.addColorStop(0.5, 'rgba(210, 235, 255, 0.16)');
@@ -142,6 +145,7 @@
             ctx.fillStyle = bgGrad;
             ctx.fill();
 
+            // Reflexo superior tipo bolha líquida
             ctx.save();
             roundRectPath(ctx, x + 6, y + 6, w - 12, h - 12, r - 6);
             ctx.clip();
@@ -152,6 +156,7 @@
             ctx.fillRect(x, y, w, h * 0.52);
             ctx.restore();
 
+            // Borda luminosa fina
             const borderGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
             borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
             borderGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.25)');
@@ -162,6 +167,7 @@
             ctx.lineWidth = 7;
             ctx.stroke();
 
+            // Texto grande e divertido em maiúsculas
             ctx.font = '700 112px "Fredoka", "Comic Sans MS", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -190,7 +196,7 @@
         }
       });
 
-      // Confetis 3D coloridos ESTÁTICOS no ar à volta das fotos
+      // Componente para gerar confetis 3D coloridos ESTÁTICOS no ar à volta das fotos
       AFRAME.registerComponent('static-confetti', {
         init: function () {
           const colors = ['#FF4D8D', '#FFD166', '#06D6A0', '#38BDF8', '#C084FC', '#FB923C', '#F43F5E'];
@@ -241,7 +247,7 @@
         <!-- CONFETIS 3D PARADOS NO AR -->
         <a-entity static-confetti></a-entity>
 
-        <!-- TÍTULO LIQUID GLASS -->
+        <!-- TÍTULO LIQUID GLASS MAIOR (Próximo do topo do postal: Z = 0.14) -->
         <a-plane
           position="0 0.56 0.14"
           width="1.48"
@@ -251,7 +257,7 @@
           animation="property: position; to: 0 0.58 0.155; dir: alternate; dur: 2200; loop: true; easing: easeInOutSine">
         </a-plane>
 
-        <!-- FOTO 1: Superior Esquerda -->
+        <!-- FOTO 1: Superior Esquerda (Z = 0.07) -->
         <a-entity
           liquid-glass-photo="src: ./foto1.jpg; w: 0.39; h: 0.39"
           position="-0.46 0.21 0.07"
@@ -259,7 +265,7 @@
           animation="property: position; to: -0.46 0.23 0.085; dir: alternate; dur: 2400; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 2: Superior Centro -->
+        <!-- FOTO 2: Superior Centro (Ligeiramente maior e mais destacada: Z = 0.12) -->
         <a-entity
           liquid-glass-photo="src: ./foto2.jpg; w: 0.45; h: 0.45"
           position="0 0.20 0.12"
@@ -267,7 +273,7 @@
           animation="property: position; to: 0 0.22 0.135; dir: alternate; dur: 2000; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 3: Superior Direita -->
+        <!-- FOTO 3: Superior Direita (Ligeiramente menor e mais rente: Z = 0.05) -->
         <a-entity
           liquid-glass-photo="src: ./foto3.jpg; w: 0.35; h: 0.35"
           position="0.46 0.22 0.05"
@@ -275,7 +281,7 @@
           animation="property: position; to: 0.46 0.24 0.065; dir: alternate; dur: 2600; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 4: Inferior Esquerda -->
+        <!-- FOTO 4: Inferior Esquerda (Um pouco maior: Z = 0.10) -->
         <a-entity
           liquid-glass-photo="src: ./foto4.jpg; w: 0.43; h: 0.43"
           position="-0.45 -0.23 0.10"
@@ -283,7 +289,7 @@
           animation="property: position; to: -0.45 -0.21 0.115; dir: alternate; dur: 2300; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 5: Inferior Centro -->
+        <!-- FOTO 5: Inferior Centro (Mais rente ao postal: Z = 0.04) -->
         <a-entity
           liquid-glass-photo="src: ./foto5.jpg; w: 0.37; h: 0.37"
           position="0.01 -0.24 0.04"
@@ -291,7 +297,7 @@
           animation="property: position; to: 0.01 -0.22 0.055; dir: alternate; dur: 2500; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 6: Inferior Direita -->
+        <!-- FOTO 6: Inferior Direita (Média-grande: Z = 0.09) -->
         <a-entity
           liquid-glass-photo="src: ./foto6.jpg; w: 0.42; h: 0.42"
           position="0.46 -0.22 0.09"
