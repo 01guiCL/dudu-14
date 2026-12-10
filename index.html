@@ -30,7 +30,7 @@
         ctx.closePath();
       }
 
-      // Componente Liquid Glass para Fotografias (sem moldura branca grossa + corrige fotos pretas)
+      // Componente Liquid Glass para Fotografias (versão original)
       AFRAME.registerComponent('liquid-glass-photo', {
         schema: {
           src: { type: 'string' },
@@ -44,9 +44,8 @@
           img.src = d.src;
 
           img.onload = () => {
-            // Canvas otimizado (evita fotos pretas em telemóveis)
             const size = 900;
-            const pad = 28; // Margem mínima de vidro líquido
+            const pad = 28;
             const radius = 64;
 
             const canvas = document.createElement('canvas');
@@ -64,7 +63,7 @@
             ctx.fillStyle = bgGrad;
             ctx.fill();
 
-            // 2. Desenhar a foto recortada com cantos arredondados (cover / sem distorcer)
+            // 2. Desenhar a foto recortada com cantos arredondados
             ctx.save();
             roundRectPath(ctx, pad, pad, size - pad * 2, size - pad * 2, radius - 14);
             ctx.clip();
@@ -99,7 +98,6 @@
             ctx.lineWidth = 8;
             ctx.stroke();
 
-            // Criar textura A-Frame com shader flat (cores 100% fiéis)
             const texture = new THREE.CanvasTexture(canvas);
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.needsUpdate = true;
@@ -120,7 +118,7 @@
         }
       });
 
-      // Banner Liquid Glass para o texto "PARABÉNS DUDU, 14!"
+      // Banner Liquid Glass original para o texto "PARABÉNS DUDU, 14!"
       AFRAME.registerComponent('liquid-glass-banner', {
         schema: {
           text: { type: 'string', default: 'PARABÉNS DUDU, 14!' }
@@ -135,7 +133,6 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             const x = 24, y = 24, w = canvas.width - 48, h = canvas.height - 48, r = 120;
 
-            // Fundo Liquid Glass translúcido
             const bgGrad = ctx.createLinearGradient(0, y, 0, y + h);
             bgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.36)');
             bgGrad.addColorStop(0.5, 'rgba(210, 235, 255, 0.16)');
@@ -145,7 +142,6 @@
             ctx.fillStyle = bgGrad;
             ctx.fill();
 
-            // Reflexo superior tipo bolha líquida
             ctx.save();
             roundRectPath(ctx, x + 6, y + 6, w - 12, h - 12, r - 6);
             ctx.clip();
@@ -156,7 +152,6 @@
             ctx.fillRect(x, y, w, h * 0.52);
             ctx.restore();
 
-            // Borda luminosa fina
             const borderGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
             borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
             borderGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.25)');
@@ -167,7 +162,6 @@
             ctx.lineWidth = 7;
             ctx.stroke();
 
-            // Texto grande e divertido em maiúsculas
             ctx.font = '700 112px "Fredoka", "Comic Sans MS", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -195,6 +189,41 @@
           document.fonts.ready.then(drawBanner);
         }
       });
+
+      // Confetis 3D coloridos ESTÁTICOS no ar à volta das fotos
+      AFRAME.registerComponent('static-confetti', {
+        init: function () {
+          const colors = ['#FF4D8D', '#FFD166', '#06D6A0', '#38BDF8', '#C084FC', '#FB923C', '#F43F5E'];
+          const total = 58;
+
+          for (let i = 0; i < total; i++) {
+            const x = (Math.random() - 0.5) * 1.65;
+            const y = (Math.random() - 0.5) * 1.35 + 0.08;
+            const z = 0.03 + Math.random() * 0.16;
+
+            const inCenterRow1 = Math.abs(y - 0.21) < 0.14 && (Math.abs(x) < 0.15 || Math.abs(x - 0.46) < 0.13 || Math.abs(x + 0.46) < 0.13);
+            const inCenterRow2 = Math.abs(y + 0.23) < 0.14 && (Math.abs(x) < 0.14 || Math.abs(x - 0.46) < 0.14 || Math.abs(x + 0.45) < 0.14);
+            const inBanner = Math.abs(y - 0.56) < 0.11 && Math.abs(x) < 0.68;
+            if (inCenterRow1 || inCenterRow2 || inBanner) continue;
+
+            const color = colors[i % colors.length];
+            const isCircle = i % 3 === 0;
+            const el = document.createElement(isCircle ? 'a-circle' : 'a-plane');
+
+            if (isCircle) {
+              el.setAttribute('radius', (0.011 + Math.random() * 0.008).toFixed(4));
+            } else {
+              el.setAttribute('width', (0.016 + Math.random() * 0.014).toFixed(4));
+              el.setAttribute('height', (0.032 + Math.random() * 0.022).toFixed(4));
+            }
+
+            el.setAttribute('position', `${x.toFixed(3)} ${y.toFixed(3)} ${z.toFixed(3)}`);
+            el.setAttribute('rotation', `${Math.floor(Math.random() * 50 - 25)} ${Math.floor(Math.random() * 50 - 25)} ${Math.floor(Math.random() * 360)}`);
+            el.setAttribute('material', `shader: flat; color: ${color}; side: double; opacity: 0.92; transparent: true`);
+            this.el.appendChild(el);
+          }
+        }
+      });
     </script>
   </head>
   <body>
@@ -209,7 +238,10 @@
 
       <a-entity mindar-image-target="targetIndex: 0">
         
-        <!-- TÍTULO LIQUID GLASS MAIOR (Próximo do topo do postal: Z = 0.14) -->
+        <!-- CONFETIS 3D PARADOS NO AR -->
+        <a-entity static-confetti></a-entity>
+
+        <!-- TÍTULO LIQUID GLASS -->
         <a-plane
           position="0 0.56 0.14"
           width="1.48"
@@ -219,7 +251,7 @@
           animation="property: position; to: 0 0.58 0.155; dir: alternate; dur: 2200; loop: true; easing: easeInOutSine">
         </a-plane>
 
-        <!-- FOTO 1: Superior Esquerda (Z = 0.07) -->
+        <!-- FOTO 1: Superior Esquerda -->
         <a-entity
           liquid-glass-photo="src: ./foto1.jpg; w: 0.39; h: 0.39"
           position="-0.46 0.21 0.07"
@@ -227,7 +259,7 @@
           animation="property: position; to: -0.46 0.23 0.085; dir: alternate; dur: 2400; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 2: Superior Centro (Ligeiramente maior e mais destacada: Z = 0.12) -->
+        <!-- FOTO 2: Superior Centro -->
         <a-entity
           liquid-glass-photo="src: ./foto2.jpg; w: 0.45; h: 0.45"
           position="0 0.20 0.12"
@@ -235,7 +267,7 @@
           animation="property: position; to: 0 0.22 0.135; dir: alternate; dur: 2000; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 3: Superior Direita (Ligeiramente menor e mais rente: Z = 0.05) -->
+        <!-- FOTO 3: Superior Direita -->
         <a-entity
           liquid-glass-photo="src: ./foto3.jpg; w: 0.35; h: 0.35"
           position="0.46 0.22 0.05"
@@ -243,7 +275,7 @@
           animation="property: position; to: 0.46 0.24 0.065; dir: alternate; dur: 2600; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 4: Inferior Esquerda (Um pouco maior: Z = 0.10) -->
+        <!-- FOTO 4: Inferior Esquerda -->
         <a-entity
           liquid-glass-photo="src: ./foto4.jpg; w: 0.43; h: 0.43"
           position="-0.45 -0.23 0.10"
@@ -251,7 +283,7 @@
           animation="property: position; to: -0.45 -0.21 0.115; dir: alternate; dur: 2300; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 5: Inferior Centro (Mais rente ao postal: Z = 0.04) -->
+        <!-- FOTO 5: Inferior Centro -->
         <a-entity
           liquid-glass-photo="src: ./foto5.jpg; w: 0.37; h: 0.37"
           position="0.01 -0.24 0.04"
@@ -259,7 +291,7 @@
           animation="property: position; to: 0.01 -0.22 0.055; dir: alternate; dur: 2500; loop: true; easing: easeInOutSine">
         </a-entity>
 
-        <!-- FOTO 6: Inferior Direita (Média-grande: Z = 0.09) -->
+        <!-- FOTO 6: Inferior Direita -->
         <a-entity
           liquid-glass-photo="src: ./foto6.jpg; w: 0.42; h: 0.42"
           position="0.46 -0.22 0.09"
